@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>JS7 SENSI — Panel de Calibración</title>
+  <style>
+    :root {
+      --bg-main: #090b10;
+      --bg-card: #11151f;
+      --bg-card-hover: #161b28;
+      --border: #1e2638;
+      --accent: #e11d48;
+      --accent-glow: rgba(225, 29, 72, 0.35);
+      --accent-secondary: #2563eb;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 32px;
+    }
+
+    /* PANTALLA DE ACCESO */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 11, 16, 0.96);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .login-overlay.hidden {
+      display: none;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .brand-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(225, 29, 72, 0.12);
+      border: 1px solid rgba(225, 29, 72, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .login-box h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .login-box p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .input-key {
+      width: 100%;
+      background: #0b0e16;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 13px 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+
+    .input-key:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 20px var(--accent-glow);
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .error-msg {
+      color: #f87171;
+      font-size: 12px;
+      margin-top: 10px;
+      min-height: 16px;
+    }
+
+    /* HEADER DEL PANEL */
+    header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-title h2 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .header-title span {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .btn-logout {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* TARJETAS Y SECCIONES */
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* TOGGLES DE FUNCIONES */
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0d1018;
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 11px;
+      gap: 12px;
+    }
+
+    .feature-info h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .feature-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* SWITCH */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #1e2638;
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #cbd5e1;
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+      background-color: #fff;
+    }
+
+    /* SLIDERS DE CALIBRACIÓN */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .control-value {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e2638;
+      border-radius: 5px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* TELEMETRÍA DEL MOTOR */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .metric-box {
+      background: #0d1018;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .metric-box span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-box strong {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* ÁREA DE PRUEBA TÁCTIL */
+    .touch-pad {
+      width: 100%;
+      height: 130px;
+      background: radial-gradient(circle at center, #141a29 0%, #0b0e15 100%);
+      border: 1px dashed #2d3748;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .touch-pad p {
+      font-size: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .touch-readout {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 6px;
+      pointer-events: none;
+    }
+
+    /* SELECTOR DE JUEGO */
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .game-card {
+      background: #0d1018;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .game-card.active {
+      border-color: var(--accent);
+      background: rgba(225, 29, 72, 0.08);
+    }
+
+    .game-card h4 {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .game-card small {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .btn-activate {
+      width: 100%;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #161b28;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .game-card.active .btn-activate {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #111827;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      transition: transform 0.25s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MODAL DE CONTRASEÑA -->
+  <div id="loginOverlay" class="login-overlay">
+    <div class="login-box">
+      <div class="brand-badge">Acceso Privado</div>
+      <h1>JS7 SENSI</h1>
+      <p>Ingresa tu clave para desbloquear el motor de calibración</p>
+      <input type="password" id="keyInput" class="input-key" placeholder="Escribe la clave..." autocomplete="off" />
+      <button id="loginBtn" class="btn-primary">Acceder</button>
+      <div id="loginError" class="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="app-container">
+    <header>
+      <div class="header-title">
+        <h2>JS7 SENSI · ENGINE</h2>
+        <span><i class="status-dot"></i> Motor activo · Guardado local</span>
+      </div>
+      <button id="logoutBtn" class="btn-logout">Bloquear</button>
+    </header>
+
+    <!-- FUNCIONES DEL MOTOR -->
+    <section class="section-card">
+      <div class="section-label">
+        <span>Funciones del Motor</span>
+        <span id="activeCount">0/5 activas</span>
+      </div>
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-info">
+            <h3>Magnitud a la Cabeza</h3>
+            <p>Amplifica el impulso vertical directo sin frenar el arrastre del dedo.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" data-feature="headMagnitude" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-info">
+            <h3>Estabilización Horizontal</h3>
+            <p>Reduce la dispersión lateral en el eje X durante el levantamiento.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" data-feature="xStabilizer" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-info">
+            <h3>Filtro Anti-Temblor</h3>
+            <p>Suaviza micro-oscilaciones en disparos rápidos de media y corta distancia.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" data-feature="antiShake" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-info">
+            <h3>Respuesta Táctil 120Hz</h3>
+            <p>Prioriza el muestreo de entrada inmediata sin retardo de inicio.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" data-feature="instantTouch" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-info">
+            <h3>Control de Mira Fino</h3>
+            <p>Equilibra el recorrido corto de 3 cm para Desert Eagle, UMP y XM8.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" data-feature="fineAim" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- AJUSTE FINO DE PARÁMETROS -->
+    <section class="section-card">
+      <div class="section-label">
+        <span>Calibración de Curva</span>
+        <span id="presetBadge">Perfil Balanceado</span>
+      </div>
+      <div class="slider-group">
+        <div class="control-row">
+          <div class="control-header">
+            <span>Impulso Vertical (Y)</span>
+            <span class="control-value" id="valVertical">135%</span>
+          </div>
+          <input type="range" id="rangeVertical" min="100" max="200" value="135" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-header">
+            <span>Estabilidad Horizontal (X)</span>
+            <span class="control-value" id="valHorizontal">75%</span>
+          </div>
+          <input type="range" id="rangeHorizontal" min="10" max="100" value="75" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-header">
+            <span>Sensibilidad General Sugerida</span>
+            <span class="control-value" id="valGeneral">168</span>
+          </div>
+          <input type="range" id="rangeGeneral" min="100" max="200" value="168" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TELEMETRÍA Y PROBADOR EN VIVO -->
+    <section class="section-card">
+      <div class="section-label">
+        <span>Telemetría y Test Táctil</span>
+        <span>En vivo</span>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <span>Ganancia Y</span>
+          <strong id="metricGainY">1.35x</strong>
+        </div>
+        <div class="metric-box">
+          <span>Filtro X</span>
+          <strong id="metricFilterX">0.25x</strong>
+        </div>
+        <div class="metric-box">
+          <span>Sensi Mira</span>
+          <strong id="metricSensi">168</strong>
+        </div>
+      </div>
+
+      <div id="touchPad" class="touch-pad">
+        <p>Desliza hacia arriba aquí para probar el motor</p>
+        <div id="touchReadout" class="touch-readout">Esperando deslizamiento...</div>
+      </div>
+    </section>
+
+    <!-- SELECCIÓN DE PERFIL DE JUEGO -->
+    <section class="section-card">
+      <div class="section-label">
+        <span>Aplicar Perfil</span>
+        <span id="activeGameLabel">Ninguno</span>
+      </div>
+      <div class="game-grid">
+        <div class="game-card" id="cardFF">
+          <div>
+            <h4>Free Fire</h4>
+            <small>PADRÃO · Perfil Estándar</small>
+          </div>
+          <button class="btn-activate" data-game="Free Fire">Activar</button>
+        </div>
+
+        <div class="game-card" id="cardFFMax">
+          <div>
+            <h4>Free Fire MAX</h4>
+            <small>MAX · Perfil Alta Tasa</small>
+          </div>
+          <button class="btn-activate" data-game="Free Fire MAX">Activar</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ==========================================
+    // CONFIGURACIÓN Y MOTOR DE CALIBRACIÓN
+    // ==========================================
+    const ACCESS_KEY = "yes-Sensi-2026";
+    const STORAGE_KEY = "js7_sensi_panel_state_v1";
+
+    const DEFAULT_STATE = {
+      unlocked: false,
+      features: {
+        headMagnitude: true,
+        xStabilizer: true,
+        antiShake: true,
+        instantTouch: true,
+        fineAim: false
+      },
+      sliders: {
+        vertical: 135,
+        horizontal: 75,
+        general: 168
+      },
+      activeGame: "Free Fire"
+    };
+
+    class CalibrationEngine {
+      constructor() {
+        this.state = this.loadState();
+        this.lastTouch = null;
+      }
+
+      loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return structuredClone(DEFAULT_STATE);
+          const parsed = JSON.parse(saved);
+          return {
+            ...structuredClone(DEFAULT_STATE),
+            ...parsed,
+            features: { ...DEFAULT_STATE.features, ...(parsed.features || {}) },
+            sliders: { ...DEFAULT_STATE.sliders, ...(parsed.sliders || {}) }
+          };
+        } catch {
+          return structuredClone(DEFAULT_STATE);
+        }
+      }
+
+      saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      }
+
+      // Calcula multiplicadores reales en base a los toggles y sliders activos
+      computeProfile() {
+        const { features, sliders } = this.state;
+
+        // Multiplicador vertical directo (sin frenado)
+        let gainY = sliders.vertical / 100;
+        if (features.headMagnitude) gainY += 0.18;
+        if (features.fineAim) gainY += 0.06;
+
+        // Factor de reducción de dispersión horizontal (menor = más recto)
+        let lateralFactor = 1 - (sliders.horizontal / 100) * 0.65;
+        if (features.xStabilizer) lateralFactor *= 0.65;
+        if (features.antiShake) lateralFactor *= 0.85;
+
+        // Cálculo de sensibilidad recomendada
+        let computedSensi = sliders.general;
+        if (features.instantTouch) computedSensi = Math.min(200, computedSensi + 6);
+
+        return {
+          gainY: Number(gainY.toFixed(2)),
+          lateralFactor: Number(Math.max(0.08, lateralFactor).toFixed(2)),
+          computedSensi: Math.round(computedSensi)
+        };
+      }
+
+      // Procesa un vector de arrastre táctil (dx, dy) usando la curva del motor
+      processVector(rawDx, rawDy) {
+        const profile = this.computeProfile();
+        // Solo amplifica el arrastre ascendente (dy negativo en pantalla)
+        const processedDy = rawDy < 0 ? rawDy * profile.gainY : rawDy;
+        const processedDx = rawDx * profile.lateralFactor;
+
+        return {
+          rawDx: Math.round(rawDx),
+          rawDy: Math.round(rawDy),
+          outDx: Math.round(processedDx),
+          outDy: Math.round(processedDy)
+        };
+      }
+    }
+
+    // ==========================================
+    // CONTROLADOR DE INTERFAZ (UI)
+    // ==========================================
+    const engine = new CalibrationEngine();
+
+    const loginOverlay = document.getElementById("loginOverlay");
+    const keyInput = document.getElementById("keyInput");
+    const loginBtn = document.getElementById("loginBtn");
+    const loginError = document.getElementById("loginError");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const toastEl = document.getElementById("toast");
+
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+    }
+
+    function syncUI() {
+      // Estado de sesión
+      if (engine.state.unlocked) {
+        loginOverlay.classList.add("hidden");
+      } else {
+        loginOverlay.classList.remove("hidden");
+      }
+
+      // Toggles
+      const checkboxes = document.querySelectorAll('input[type="checkbox"][data-feature]');
+      let enabledCount = 0;
+      checkboxes.forEach((cb) => {
+        const key = cb.dataset.feature;
+        cb.checked = Boolean(engine.state.features[key]);
+        if (cb.checked) enabledCount++;
+      });
+      document.getElementById("activeCount").textContent = `${enabledCount}/${checkboxes.length} activas`;
+
+      // Sliders
+      const { vertical, horizontal, general } = engine.state.sliders;
+      document.getElementById("rangeVertical").value = vertical;
+      document.getElementById("valVertical").textContent = `${vertical}%`;
+
+      document.getElementById("rangeHorizontal").value = horizontal;
+      document.getElementById("valHorizontal").textContent = `${horizontal}%`;
+
+      document.getElementById("rangeGeneral").value = general;
+      document.getElementById("valGeneral").textContent = general;
+
+      // Métricas calculadas por el motor
+      const profile = engine.computeProfile();
+      document.getElementById("metricGainY").textContent = `${profile.gainY}x`;
+      document.getElementById("metricFilterX").textContent = `${profile.lateralFactor}x`;
+      document.getElementById("metricSensi").textContent = profile.computedSensi;
+
+      // Etiqueta de perfil
+      const presetBadge = document.getElementById("presetBadge");
+      if (profile.gainY >= 1.65) presetBadge.textContent = "Impulso Alto";
+      else if (profile.gainY >= 1.35) presetBadge.textContent = "Perfil Balanceado";
+      else presetBadge.textContent = "Control Preciso";
+
+      // Juego activo
+      const activeGame = engine.state.activeGame;
+      document.getElementById("activeGameLabel").textContent = activeGame || "Ninguno";
+
+      const cardFF = document.getElementById("cardFF");
+      const cardFFMax = document.getElementById("cardFFMax");
+
+      cardFF.classList.toggle("active", activeGame === "Free Fire");
+      cardFFMax.classList.toggle("active", activeGame === "Free Fire MAX");
+
+      cardFF.querySelector("button").textContent = activeGame === "Free Fire" ? "Activado" : "Activar";
+      cardFFMax.querySelector("button").textContent = activeGame === "Free Fire MAX" ? "Activado" : "Activar";
+    }
+
+    // Eventos de Login
+    function attemptLogin() {
+      const val = keyInput.value.trim();
+      if (val === ACCESS_KEY) {
+        engine.state.unlocked = true;
+        engine.saveState();
+        loginError.textContent = "";
+        keyInput.value = "";
+        syncUI();
+        showToast("Panel desbloqueado");
+      } else {
+        loginError.textContent = "Clave incorrecta. Verifica e intenta de nuevo.";
+      }
+    }
+
+    loginBtn.addEventListener("click", attemptLogin);
+    keyInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") attemptLogin();
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      engine.state.unlocked = false;
+      engine.saveState();
+      syncUI();
+    });
+
+    // Eventos de Toggles
+    document.querySelectorAll('input[type="checkbox"][data-feature]').forEach((cb) => {
+      cb.addEventListener("change", () => {
+        engine.state.features[cb.dataset.feature] = cb.checked;
+        engine.saveState();
+        syncUI();
+      });
+    });
+
+    // Eventos de Sliders
+    document.getElementById("rangeVertical").addEventListener("input", (e) => {
+      engine.state.sliders.vertical = Number(e.target.value);
+      engine.saveState();
+      syncUI();
+    });
+
+    document.getElementById("rangeHorizontal").addEventListener("input", (e) => {
+      engine.state.sliders.horizontal = Number(e.target.value);
+      engine.saveState();
+      syncUI();
+    });
+
+    document.getElementById("rangeGeneral").addEventListener("input", (e) => {
+      engine.state.sliders.general = Number(e.target.value);
+      engine.saveState();
+      syncUI();
+    });
+
+    // Eventos de selección de juego
+    document.querySelectorAll(".btn-activate").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selected = btn.dataset.game;
+        engine.state.activeGame = selected;
+        engine.saveState();
+        syncUI();
+        const profile = engine.computeProfile();
+        showToast(`Perfil ${selected} aplicado · Sensi ${profile.computedSensi}`);
+      });
+    });
+
+    // Probador táctil en vivo
+    const touchPad = document.getElementById("touchPad");
+    const touchReadout = document.getElementById("touchReadout");
+    let startPoint = null;
+
+    touchPad.addEventListener("pointerdown", (e) => {
+      startPoint = { x: e.clientX, y: e.clientY };
+      touchReadout.textContent = "Midiendo arrastre...";
+    });
+
+    touchPad.addEventListener("pointermove", (e) => {
+      if (!startPoint) return;
+      const dx = e.clientX - startPoint.x;
+      const dy = e.clientY - startPoint.y;
+      const result = engine.processVector(dx, dy);
+      touchReadout.textContent = `Entrada (${result.rawDx}, ${result.rawDy}) → Motor (${result.outDx}, ${result.outDy})`;
+    });
+
+    const resetTouch = () => { startPoint = null; };
+    touchPad.addEventListener("pointerup", resetTouch);
+    touchPad.addEventListener("pointercancel", resetTouch);
+
+    // Inicializar
+    syncUI();
+  </script>
+</body>
+</html>
